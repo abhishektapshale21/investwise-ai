@@ -87,6 +87,47 @@ export default function MarketIntelligence() {
     return 'bg-rose-100 text-rose-800 dark:bg-rose-900/60 dark:text-rose-300'
   }
 
+  const CustomSentimentHistoryTooltip = ({ active, payload, label }: any) => {
+    if (!active || !payload || !payload.length) return null
+    const val = Number(payload[0]?.value ?? 0)
+    const isPos = val >= 0
+    return (
+      <div className="rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 shadow-2xl backdrop-blur-md text-xs text-white">
+        <p className="font-semibold text-slate-300 text-[11px] mb-1.5">{label}</p>
+        <div className="flex items-center gap-2">
+          <span className="text-slate-300">Market Sentiment:</span>
+          <span className={`font-mono font-bold text-sm ${isPos ? 'text-emerald-400' : 'text-rose-400'}`}>
+            {isPos ? `+${val.toFixed(2)}` : val.toFixed(2)}
+          </span>
+        </div>
+      </div>
+    )
+  }
+
+  const CustomSectorTooltip = ({ active, payload, label }: any) => {
+    if (!active || !payload || !payload.length) return null
+    const data = payload[0]?.payload || {}
+    const score = Number(data.sentiment_score ?? payload[0]?.value ?? 0)
+    const isPos = score >= 0
+    return (
+      <div className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-3 shadow-2xl backdrop-blur-md text-xs text-white">
+        <p className="font-bold text-white text-sm mb-1.5">{data.sector_name || label}</p>
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-slate-300">Sector Score:</span>
+          <span className={`font-mono font-bold text-sm ${isPos ? 'text-emerald-400' : 'text-rose-400'}`}>
+            {isPos ? `+${score.toFixed(2)}` : score.toFixed(2)}
+          </span>
+        </div>
+        {data.sentiment_label && (
+          <div className="text-[11px] text-slate-400">
+            Sentiment:{' '}
+            <span className="capitalize font-semibold text-slate-200">{data.sentiment_label}</span>
+          </div>
+        )}
+      </div>
+    )
+  }
+
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -332,16 +373,7 @@ export default function MarketIntelligence() {
                   </defs>
                   <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94a3b8' }} />
                   <YAxis domain={[-0.5, 0.8]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: '#1e293b',
-                      borderRadius: '0.75rem',
-                      border: 'none',
-                      color: '#fff',
-                      fontSize: '12px'
-                    }}
-                    formatter={(val: any) => [`Score: ${Number(val) > 0 ? `+${Number(val).toFixed(2)}` : Number(val).toFixed(2)}`, 'Market Sentiment']}
-                  />
+                  <Tooltip content={<CustomSentimentHistoryTooltip />} />
                   <ReferenceLine y={0} stroke="#94a3b8" strokeDasharray="3 3" />
                   <Area
                     type="monotone"
@@ -385,16 +417,7 @@ export default function MarketIntelligence() {
                   textAnchor="end"
                 />
                 <YAxis domain={[-0.4, 0.6]} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: '#1e293b',
-                    borderRadius: '0.75rem',
-                    border: 'none',
-                    color: '#fff',
-                    fontSize: '12px'
-                  }}
-                  formatter={(val: any) => [`${Number(val) > 0 ? `+${Number(val).toFixed(2)}` : Number(val).toFixed(2)}`, 'Sector Score']}
-                />
+                <Tooltip content={<CustomSectorTooltip />} />
                 <ReferenceLine y={0} stroke="#cbd5e1" />
                 <Bar dataKey="sentiment_score" radius={[6, 6, 0, 0]}>
                   {sectors.map((entry, index) => (

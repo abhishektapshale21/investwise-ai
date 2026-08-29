@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppLayout from '../components/AppLayout'
-import { profileApi } from '../services/api'
+import { profileApi, planApi } from '../services/api'
 import type {
   DebtInput, FinancialProfileInput, InvestmentInput, RiskQuestionnaireAnswers,
 } from '../types'
@@ -75,8 +75,45 @@ export default function ProfileSetup() {
   const navigate = useNavigate()
   const [step, setStep] = useState(1)
   const [form, setForm] = useState<FinancialProfileInput>(emptyState)
+  const [loading, setLoading] = useState(true)
+  const [isExistingProfile, setIsExistingProfile] = useState(false)
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let isMounted = true
+    profileApi
+      .get()
+      .then((data) => {
+        if (!isMounted || !data) return
+        setIsExistingProfile(true)
+        setForm({
+          marital_status: data.marital_status || 'single',
+          dependents: data.dependents ?? 0,
+          current_age: data.current_age || 30,
+          retirement_age: data.retirement_age || 60,
+          monthly_income: data.monthly_income ?? 0,
+          additional_income: data.additional_income ?? 0,
+          income_stability: data.income_stability || 'stable',
+          essential_expenses: data.essential_expenses ?? 0,
+          lifestyle_expenses: data.lifestyle_expenses ?? 0,
+          investments: data.investments || [],
+          current_emergency_fund: data.current_emergency_fund ?? 0,
+          debts: data.debts || [],
+          risk_tolerance: data.risk_tolerance || 'moderate',
+          risk_questionnaire: emptyState.risk_questionnaire,
+        })
+      })
+      .catch(() => {
+        // No existing profile found (404), start with default empty form
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false)
+      })
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   const update = <K extends keyof FinancialProfileInput>(key: K, value: FinancialProfileInput[K]) =>
     setForm((f) => ({ ...f, [key]: value }))
@@ -133,6 +170,11 @@ export default function ProfileSetup() {
     setError('')
     try {
       await profileApi.save(form)
+      try {
+        await planApi.generate()
+      } catch {
+        // Plan was already refreshed on backend or fallback
+      }
       navigate('/dashboard')
     } catch (err: any) {
       setError(err?.response?.data?.detail || 'Could not save your profile. Please review your entries.')
@@ -141,10 +183,22 @@ export default function ProfileSetup() {
     }
   }
 
+  if (loading) {
+    return (
+      <AppLayout>
+        <div className="flex justify-center py-24">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-500 border-t-transparent" />
+        </div>
+      </AppLayout>
+    )
+  }
+
   return (
     <AppLayout>
       <div className="max-w-2xl mx-auto">
-        <h1 className="text-2xl font-bold mb-1">Financial Profile Setup</h1>
+        <h1 className="text-2xl font-bold mb-1">
+          {isExistingProfile ? 'Update Financial Profile' : 'Financial Profile Setup'}
+        </h1>
         <p className="text-slate-500 mb-6">Step {step} of {TOTAL_STEPS}</p>
         <StepIndicator current={step} />
 

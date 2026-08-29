@@ -9,7 +9,10 @@ from app.models.income import Income
 from app.models.expense import Expense
 from app.models.investment import Investment
 from app.models.debt import Debt
+from app.models.plan import FinancialPlan
 from app.schemas.profile import FinancialProfileIn
+from app.services.plan_builder import build_plan_inputs
+from app.services.recommendation_engine import generate_financial_plan
 
 router = APIRouter(prefix="/api/profile", tags=["profile"])
 
@@ -85,7 +88,8 @@ def create_or_update_profile(
 
     db.query(Investment).filter(Investment.profile_id == profile.id).delete()
     for inv in payload.investments:
-        db.add(Investment(profile_id=profile.id, category=inv.category, amount=inv.amount))
+        if inv.category != "emergency_fund":
+            db.add(Investment(profile_id=profile.id, category=inv.category, amount=inv.amount))
 
     # current_emergency_fund is stored as an investment row with category "emergency_fund"
     db.add(Investment(profile_id=profile.id, category="emergency_fund", amount=payload.current_emergency_fund))
@@ -102,6 +106,32 @@ def create_or_update_profile(
 
     db.commit()
     db.refresh(profile)
+
+    # Automatically generate/refresh the financial plan so dashboard and recommendations update immediately
+    try:
+        plan_inputs = build_plan_inputs(db, current_user.id)
+        latest_plan = (
+            db.query(FinancialPlan)
+            .filter(FinancialPlan.user_id == current_user.id)
+            .order_by(FinancialPlan.created_at.desc())
+            .first()
+        )
+        assumptions = latest_plan.assumptions if (latest_plan and latest_plan.assumptions) else {
+            "inflation_rate": 0.06,
+            "safe_withdrawal_rate": 0.04,
+            "expected_annual_return": None,
+        }
+        result = generate_financial_plan(
+            **plan_inputs,
+            inflation_rate=assumptions.get("inflation_rate", 0.06),
+            safe_withdrawal_rate=assumptions.get("safe_withdrawal_rate", 0.04),
+            expected_return_override=assumptions.get("expected_annual_return"),
+        )
+        new_plan = FinancialPlan(user_id=current_user.id, assumptions=assumptions, result=result)
+        db.add(new_plan)
+        db.commit()
+    except Exception:
+        pass
 
     return _serialize_profile(profile)
 

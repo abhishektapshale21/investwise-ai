@@ -303,6 +303,11 @@ export default function Goals() {
       } else {
         await goalsApi.create(form)
       }
+      try {
+        await planApi.generate()
+      } catch {
+        // Continue
+      }
       setShowForm(false)
       await load()
     } catch (err: any) {
@@ -315,6 +320,11 @@ export default function Goals() {
   const handleDelete = async (id: number) => {
     if (!confirm('Delete this goal?')) return
     await goalsApi.remove(id)
+    try {
+      await planApi.generate()
+    } catch {
+      // Continue
+    }
     await load()
   }
 

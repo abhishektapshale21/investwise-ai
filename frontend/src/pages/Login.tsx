@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth'
 export default function Login() {
   const { login } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('demo@investwise.ai')
+  const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -58,9 +58,6 @@ export default function Login() {
             </button>
           </form>
 
-          <p className="text-xs text-slate-500 mt-4 text-center">
-            Demo account: <span className="font-mono">demo@investwise.ai</span> / <span className="font-mono">Demo@1234</span>
-          </p>
         </div>
 
         <p className="text-center text-sm text-slate-500 mt-6">

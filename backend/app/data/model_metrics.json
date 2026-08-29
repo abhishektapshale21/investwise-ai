@@ -1,5 +1,5 @@
 {
-  "last_updated": "2026-08-29T08:45:02.100455+00:00",
+  "last_updated": "2026-08-29T09:42:35.627450+00:00",
   "metadata": {
     "system": "InvestWise AI Model Accuracy & Evaluation Tracking",
     "version": "1.0.0",
@@ -68,9 +68,9 @@
         "rmse": 0.065,
         "sharpe_ratio": 1.72,
         "max_drawdown": 0.115,
-        "sample_size": 7,
+        "sample_size": 10,
         "evaluation_horizon_days": 30,
-        "last_evaluated": "2026-08-29T08:45:02.098999+00:00"
+        "last_evaluated": "2026-08-29T09:42:35.626444+00:00"
       },
       "history": [
         {
@@ -148,14 +148,14 @@
       "current_metrics": {
         "user_feedback_validation_rate": 1.0,
         "total_evaluations": 420,
-        "total_feedback_responses": 9,
+        "total_feedback_responses": 12,
         "positive_feedback_rate": 1.0,
         "negative_feedback_rate": 0.0,
         "average_user_rating": 5.0,
         "risk_mismatch_rate": 0.04,
         "recommendation_acceptance_rate": 0.84,
-        "sample_size": 9,
-        "last_evaluated": "2026-08-29T08:45:02.100140+00:00"
+        "sample_size": 12,
+        "last_evaluated": "2026-08-29T09:42:35.626938+00:00"
       },
       "history": [
         {
@@ -195,8 +195,8 @@
         "average_user_rating": 5.0,
         "validation_failures": 2,
         "unsupported_claims_count": 0,
-        "sample_size": 7,
-        "last_evaluated": "2026-08-29T08:45:02.100382+00:00"
+        "sample_size": 9,
+        "last_evaluated": "2026-08-29T09:42:35.627411+00:00"
       },
       "history": [
         {
