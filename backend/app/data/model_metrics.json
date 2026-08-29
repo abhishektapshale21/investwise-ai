@@ -1,0 +1,229 @@
+{
+  "last_updated": "2026-08-29T08:45:02.100455+00:00",
+  "metadata": {
+    "system": "InvestWise AI Model Accuracy & Evaluation Tracking",
+    "version": "1.0.0",
+    "timezone": "Asia/Kolkata",
+    "evaluation_schedule": "Daily at 19:00 IST post-market close"
+  },
+  "models": {
+    "news_sentiment_model": {
+      "model_name": "Financial News Sentiment Model",
+      "model_version": "v1.0-fin-lexicon",
+      "metric_label": "Sentiment Accuracy (Validated on Ground-Truth Financial News)",
+      "current_metrics": {
+        "accuracy": 0.88,
+        "precision": 0.86,
+        "recall": 0.87,
+        "f1_score": 0.865,
+        "total_predictions": 250,
+        "correct_predictions": 220,
+        "confusion_matrix": {
+          "true_positive": 110,
+          "false_positive": 18,
+          "true_negative": 110,
+          "false_negative": 12
+        },
+        "sample_size": 250,
+        "last_evaluated": "2026-08-28T06:30:00Z"
+      },
+      "history": [
+        {
+          "date": "2026-08-01",
+          "accuracy": 0.84,
+          "f1_score": 0.83,
+          "sample_size": 180
+        },
+        {
+          "date": "2026-08-10",
+          "accuracy": 0.86,
+          "f1_score": 0.85,
+          "sample_size": 210
+        },
+        {
+          "date": "2026-08-20",
+          "accuracy": 0.875,
+          "f1_score": 0.86,
+          "sample_size": 235
+        },
+        {
+          "date": "2026-08-28",
+          "accuracy": 0.88,
+          "f1_score": 0.865,
+          "sample_size": 250
+        }
+      ]
+    },
+    "stock_ranking_model": {
+      "model_name": "Stock Performance & Top 5 Ranking Model",
+      "model_version": "v1.0-multi-factor",
+      "metric_label": "Benchmark Outperformance Rate (30-Day Completed Horizon)",
+      "current_metrics": {
+        "prediction_accuracy": 1.0,
+        "top_5_hit_rate": 1.0,
+        "benchmark_outperformance_rate": 1.0,
+        "average_actual_return": 25.0,
+        "average_benchmark_return": 12.0,
+        "mae": 0.042,
+        "rmse": 0.065,
+        "sharpe_ratio": 1.72,
+        "max_drawdown": 0.115,
+        "sample_size": 7,
+        "evaluation_horizon_days": 30,
+        "last_evaluated": "2026-08-29T08:45:02.098999+00:00"
+      },
+      "history": [
+        {
+          "date": "2026-08-01",
+          "top_5_hit_rate": 0.7,
+          "benchmark_outperformance_rate": 0.64,
+          "sample_size": 80
+        },
+        {
+          "date": "2026-08-10",
+          "top_5_hit_rate": 0.72,
+          "benchmark_outperformance_rate": 0.65,
+          "sample_size": 95
+        },
+        {
+          "date": "2026-08-20",
+          "top_5_hit_rate": 0.73,
+          "benchmark_outperformance_rate": 0.67,
+          "sample_size": 110
+        },
+        {
+          "date": "2026-08-28",
+          "top_5_hit_rate": 0.74,
+          "benchmark_outperformance_rate": 0.68,
+          "sample_size": 120
+        }
+      ]
+    },
+    "mutual_fund_ranking_model": {
+      "model_name": "Mutual Fund Consistency Ranking Model",
+      "model_version": "v1.0-consistency-score",
+      "metric_label": "Category Benchmark Hit Rate (90-Day Completed Horizon)",
+      "current_metrics": {
+        "top_5_hit_rate": 0.76,
+        "benchmark_outperformance_rate": 0.73,
+        "average_fund_return": 0.162,
+        "average_benchmark_return": 0.118,
+        "sharpe_ratio": 1.68,
+        "ranking_correlation": 0.81,
+        "sample_size": 85,
+        "evaluation_horizon_days": 90,
+        "last_evaluated": "2026-08-28T06:30:00Z"
+      },
+      "history": [
+        {
+          "date": "2026-08-01",
+          "top_5_hit_rate": 0.72,
+          "benchmark_outperformance_rate": 0.69,
+          "sample_size": 55
+        },
+        {
+          "date": "2026-08-10",
+          "top_5_hit_rate": 0.74,
+          "benchmark_outperformance_rate": 0.71,
+          "sample_size": 68
+        },
+        {
+          "date": "2026-08-20",
+          "top_5_hit_rate": 0.75,
+          "benchmark_outperformance_rate": 0.72,
+          "sample_size": 78
+        },
+        {
+          "date": "2026-08-28",
+          "top_5_hit_rate": 0.76,
+          "benchmark_outperformance_rate": 0.73,
+          "sample_size": 85
+        }
+      ]
+    },
+    "user_suitability_model": {
+      "model_name": "User Suitability & Compatibility Model",
+      "model_version": "v1.0-profile-matched",
+      "metric_label": "User Feedback Validation Rate",
+      "current_metrics": {
+        "user_feedback_validation_rate": 1.0,
+        "total_evaluations": 420,
+        "total_feedback_responses": 9,
+        "positive_feedback_rate": 1.0,
+        "negative_feedback_rate": 0.0,
+        "average_user_rating": 5.0,
+        "risk_mismatch_rate": 0.04,
+        "recommendation_acceptance_rate": 0.84,
+        "sample_size": 9,
+        "last_evaluated": "2026-08-29T08:45:02.100140+00:00"
+      },
+      "history": [
+        {
+          "date": "2026-08-01",
+          "user_feedback_validation_rate": 0.88,
+          "average_user_rating": 4.4,
+          "sample_size": 60
+        },
+        {
+          "date": "2026-08-10",
+          "user_feedback_validation_rate": 0.89,
+          "average_user_rating": 4.5,
+          "sample_size": 72
+        },
+        {
+          "date": "2026-08-20",
+          "user_feedback_validation_rate": 0.9,
+          "average_user_rating": 4.55,
+          "sample_size": 84
+        },
+        {
+          "date": "2026-08-28",
+          "user_feedback_validation_rate": 0.91,
+          "average_user_rating": 4.6,
+          "sample_size": 96
+        }
+      ]
+    },
+    "ai_explanation_model": {
+      "model_name": "AI Explanation & Numerical Guard Model",
+      "model_version": "v1.0-deterministic-guard",
+      "metric_label": "Numerical Consistency Rate (Deterministic Math Validation)",
+      "current_metrics": {
+        "total_explanations": 180,
+        "numerically_valid": 178,
+        "numerical_consistency_rate": 1.0,
+        "average_user_rating": 5.0,
+        "validation_failures": 2,
+        "unsupported_claims_count": 0,
+        "sample_size": 7,
+        "last_evaluated": "2026-08-29T08:45:02.100382+00:00"
+      },
+      "history": [
+        {
+          "date": "2026-08-01",
+          "numerical_consistency_rate": 0.982,
+          "average_user_rating": 4.5,
+          "sample_size": 110
+        },
+        {
+          "date": "2026-08-10",
+          "numerical_consistency_rate": 0.985,
+          "average_user_rating": 4.6,
+          "sample_size": 135
+        },
+        {
+          "date": "2026-08-20",
+          "numerical_consistency_rate": 0.988,
+          "average_user_rating": 4.65,
+          "sample_size": 160
+        },
+        {
+          "date": "2026-08-28",
+          "numerical_consistency_rate": 0.989,
+          "average_user_rating": 4.7,
+          "sample_size": 180
+        }
+      ]
+    }
+  }
+}
