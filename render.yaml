@@ -1,0 +1,52 @@
+# Free, temporary viva/demo deployment. No production data or API keys.
+services:
+  - type: web
+    name: investwise-abhishek-api
+    runtime: python
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: investwise-abhishek-demo-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FRONTEND_ORIGIN
+        value: https://investwise-abhishek.onrender.com
+      - key: ENABLE_MARKET_SCHEDULER
+        value: "false"
+      - key: MARKET_NEWS_PROVIDER
+        value: rss
+      - key: STOCK_DATA_PROVIDER
+        value: yahoo
+      - key: MF_DATA_PROVIDER
+        value: mfapi
+  - type: web
+    name: investwise-abhishek
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: NODE_VERSION
+        value: 22.16.0
+      - key: VITE_API_BASE_URL
+        value: https://investwise-abhishek-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+databases:
+  - name: investwise-abhishek-demo-db
+    plan: free
+    region: singapore
+    databaseName: investwise
+    user: investwise
+    ipAllowList: []
