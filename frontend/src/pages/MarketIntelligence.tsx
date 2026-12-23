@@ -255,59 +255,113 @@ export default function MarketIntelligence() {
         </div>
 
         {/* Live Economic Indicators Ticker */}
-        <div className="card p-4">
-          <div className="flex items-center justify-between mb-3 border-b border-slate-100 dark:border-ink-700 pb-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-              <span>📊</span> Key Macro Indicators & Indices Snapshot
-            </h2>
-            <span className="text-xs text-slate-400">Live Benchmarks</span>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
-              <div className="text-xs text-slate-500 dark:text-slate-400">CPI Inflation</div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                {context?.economic_indicators?.cpi_inflation?.value || 4.85}%
+        {(() => {
+          const cpi = context?.economic_indicators?.cpi_inflation
+          const gdp = context?.economic_indicators?.gdp_growth
+          const repo = context?.economic_indicators?.rbi_repo_rate
+          const yield10y = context?.economic_indicators?.india_10y_yield
+          const niftyIdx = context?.market_indices?.find(
+            (i) => i.symbol === '^NSEI' || i.name.toLowerCase().includes('nifty 50')
+          )
+          const goldIdx = context?.market_indices?.find(
+            (i) => i.symbol === 'GOLD' || i.name.toLowerCase().includes('gold')
+          )
+
+          const fmtChange = (pct?: number) => {
+            if (pct === undefined || pct === null) return 'Live'
+            return `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}% Daily`
+          }
+
+          return (
+            <div className="card p-4">
+              <div className="flex items-center justify-between mb-3 border-b border-slate-100 dark:border-ink-700 pb-2">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                  <span>📊</span> Key Macro Indicators &amp; Indices Snapshot
+                </h2>
+                <span className="text-xs text-slate-400">
+                  {context?.is_live ? 'Live Benchmarks' : 'Fallback Benchmarks'}
+                </span>
               </div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Within Target Band</div>
-            </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">CPI Inflation</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                    {cpi?.value !== undefined ? `${cpi.value}%` : '—'}
+                  </div>
+                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                    {cpi?.status || 'Live'}{cpi?.period ? ` · ${cpi.period}` : ''}
+                  </div>
+                </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
-              <div className="text-xs text-slate-500 dark:text-slate-400">GDP Growth FY25</div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                {context?.economic_indicators?.gdp_growth?.value || 7.20}%
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">GDP Growth</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                    {gdp?.value !== undefined ? `${gdp.value}%` : '—'}
+                  </div>
+                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                    {gdp?.status || 'Live'}{gdp?.period ? ` · ${gdp.period}` : ''}
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">RBI Repo Rate</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                    {repo?.value !== undefined ? `${repo.value}%` : '—'}
+                  </div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
+                    {repo?.status || 'Live'}{repo?.period ? ` · ${repo.period}` : ''}
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">India 10Y Yield</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                    {yield10y?.value !== undefined ? `${yield10y.value}%` : '—'}
+                  </div>
+                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                    {yield10y?.period || yield10y?.status || 'Live G-Sec'}
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Nifty 50</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                    {niftyIdx?.value !== undefined
+                      ? niftyIdx.value.toLocaleString('en-IN', { maximumFractionDigits: 2 })
+                      : '—'}
+                  </div>
+                  <div
+                    className={`text-[10px] font-medium ${
+                      (niftyIdx?.change_pct ?? 0) >= 0
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-rose-600 dark:text-rose-400'
+                    }`}
+                  >
+                    {fmtChange(niftyIdx?.change_pct)}
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Gold (10g INR)</div>
+                  <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
+                    {goldIdx?.value !== undefined
+                      ? `₹${Math.round(goldIdx.value).toLocaleString('en-IN')}`
+                      : '—'}
+                  </div>
+                  <div
+                    className={`text-[10px] font-medium ${
+                      (goldIdx?.change_pct ?? 0) >= 0
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-rose-600 dark:text-rose-400'
+                    }`}
+                  >
+                    {fmtChange(goldIdx?.change_pct)}
+                  </div>
+                </div>
               </div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Robust Expansion</div>
             </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
-              <div className="text-xs text-slate-500 dark:text-slate-400">RBI Repo Rate</div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                {context?.economic_indicators?.rbi_repo_rate?.value || 6.50}%
-              </div>
-              <div className="text-[10px] text-slate-500 font-medium">Unchanged / Neutral</div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
-              <div className="text-xs text-slate-500 dark:text-slate-400">India 10Y Yield</div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">
-                {context?.economic_indicators?.india_10y_yield?.value || 6.98}%
-              </div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Softening (-0.02)</div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Nifty 50</div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">24,820</div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">+0.58% Daily</div>
-            </div>
-
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-ink-700/60 border border-slate-200/60 dark:border-ink-600">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Gold (10g INR)</div>
-              <div className="text-lg font-bold text-slate-900 dark:text-white mt-0.5">₹71,850</div>
-              <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">+0.31% Safe Haven</div>
-            </div>
-          </div>
-        </div>
+          )
+        })()}
 
         {/* Macro Factors & Sentiment Timeline Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
