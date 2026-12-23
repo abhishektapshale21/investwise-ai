@@ -1,3 +1,4 @@
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +11,15 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str = "postgresql+psycopg2://investwise:investwise@localhost:5432/investwise"
+
+    @field_validator("DATABASE_URL", mode="before")
+    @classmethod
+    def normalize_postgres_url(cls, value):
+        # Prisma and other hosted providers may return postgres://, which
+        # SQLAlchemy 2 no longer recognizes as a dialect name.
+        if isinstance(value, str) and value.startswith("postgres://"):
+            return "postgresql://" + value[len("postgres://"):]
+        return value
 
     # Auth
     SECRET_KEY: str = "dev-secret-change-me"
